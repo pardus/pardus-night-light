@@ -81,7 +81,7 @@ class UserSettings(object):
             self.config_status = self.default_status
             self.config_temp = self.default_temp
             self.config_scrollbar = self.default_scrollbar
-            self.config_trayicon = self.config_trayicon
+            self.config_trayicon = self.default_trayicon
             self.config_autostart = self.default_autostart
             self.config_schedule = self.default_schedule
             self.config_schedule_start = self.default_schedule_start
@@ -121,9 +121,11 @@ class UserSettings(object):
         self.createDir(self.autostartdir)
         p = Path(self.autostartdir + self.autostartfile)
         if state:
+            if p.is_symlink() and not p.exists():
+                p.unlink()
             if not p.exists():
                 p.symlink_to(
                     os.path.dirname(os.path.abspath(__file__)) + "/../data/tr.org.pardus.night-light-autostart.desktop")
         else:
-            if p.exists():
+            if p.exists() or p.is_symlink():
                 p.unlink(missing_ok=True)
